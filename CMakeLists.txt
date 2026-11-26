@@ -6,6 +6,8 @@ option(QUANTRISK_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 # Library: all the real code
 add_library(quantrisk_core
     src/Version.cpp
+    src/pricing/Instrument.cpp
+    src/pricing/ZeroCouponBond.cpp
 )
 target_include_directories(quantrisk_core PUBLIC include)
 target_compile_features(quantrisk_core PUBLIC cxx_std_17)
