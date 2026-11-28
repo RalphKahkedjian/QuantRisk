@@ -9,6 +9,7 @@ add_library(quantrisk_core
     src/pricing/Instrument.cpp
     src/pricing/ZeroCouponBond.cpp
     src/pricing/FixedRateBond.cpp
+    src/pricing/EuropeanOption.cpp
 )
 target_include_directories(quantrisk_core PUBLIC include)
 target_compile_features(quantrisk_core PUBLIC cxx_std_17)
