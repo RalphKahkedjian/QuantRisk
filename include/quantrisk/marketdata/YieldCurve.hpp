@@ -13,8 +13,8 @@ namespace quantrisk
     public:
       YieldCurve(std::vector<double> tenors, std::vector<double> rates);
 
-      const double rate(double t);
-      const discountFactor(double t);
+      double rate(double t) const;
+      double discountFactor(double t) const;
 
       const std::vector<double>& getTenors() const;
       const std::vector<double>& getRates() const;
