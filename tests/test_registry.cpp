@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include <quantrisk/pricing/ZeroCouponBond.hppc>
+#include <quantrisk/pricing/ZeroCouponBond.hpp>
 #include <quantrisk/pricing/InstrumentRegistry.hpp>
 #include <memory>
 #include <stdexcept>
