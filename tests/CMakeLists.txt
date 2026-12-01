@@ -10,6 +10,7 @@ add_executable(quantrisk_tests
     test_version.cpp
     test_instruments.cpp
     test_registry.cpp
+    test_market_data.cpp
 )
 target_link_libraries(quantrisk_tests PRIVATE quantrisk_core GTest::gtest_main)
 
