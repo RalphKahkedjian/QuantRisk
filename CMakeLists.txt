@@ -15,6 +15,7 @@ add_library(quantrisk_core
     src/marketdata/MarketData.cpp
     src/pricing/BondPricer.cpp
     src/pricing/BlackScholesPricer.cpp
+    src/position/Trade.cpp
 )
 target_include_directories(quantrisk_core PUBLIC include)
 target_compile_features(quantrisk_core PUBLIC cxx_std_17)
