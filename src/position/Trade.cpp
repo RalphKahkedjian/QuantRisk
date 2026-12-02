@@ -16,7 +16,7 @@ namespace quantrisk
       throw std::invalid_argument("Instrument cannot be null.");
     }
 
-    if (qty == 0){
+    if (qty_ == 0){
       throw std::invalid_argument("Quantity cannot be 0.");
     }
   }
