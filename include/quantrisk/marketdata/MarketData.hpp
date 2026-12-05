@@ -19,6 +19,7 @@ namespace quantrisk
 
       void setSpot(std::string symbol, double price);
       void setVolatility(std::string symbol, double vol);
+      void setYieldCurve(YieldCurve curve);
       
       double getSpot(const std::string& symbol) const;
       double getVolatility(const std::string& symbol) const;

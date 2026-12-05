@@ -93,4 +93,13 @@ namespace quantrisk
      const std::vector<double>& YieldCurve::getRates() const {
       return rates_;
      }
+
+     YieldCurve YieldCurve::shifted(double bump) const {
+      std::vector<double> rates = rates_;
+      for (auto& rate: rates) {
+        rate += bump;
+      }
+
+      return YieldCurve(tenors_, std::move(rates));
+     }
 }

@@ -54,4 +54,8 @@ namespace quantrisk
 
     return it->second;
   }
+
+  void MarketData::setYieldCurve(YieldCurve curve) {
+    curve_ = std::move(curve);
+  }
 }

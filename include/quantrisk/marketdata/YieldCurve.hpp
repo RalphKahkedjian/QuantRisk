@@ -16,6 +16,8 @@ namespace quantrisk
       double rate(double t) const;
       double discountFactor(double t) const;
 
+      YieldCurve shifted(double bump) const;
+
       const std::vector<double>& getTenors() const;
       const std::vector<double>& getRates() const;
   };
