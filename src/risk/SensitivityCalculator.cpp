@@ -1,4 +1,5 @@
 #include <quantrisk/risk/SensitivityCalculator.hpp>
+#include <stdexcept>
 
 namespace quantrisk
 {

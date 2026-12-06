@@ -9,9 +9,14 @@ FetchContent_MakeAvailable(googletest)
 add_executable(quantrisk_tests
     test_version.cpp
     test_instruments.cpp
+    test_portfolio.cpp
     test_registry.cpp
     test_market_data.cpp
+    test_sensitivity.cpp
+    test_var_calculator.cpp
+    test_yield_curve.cpp
     test_bond_pricer.cpp
+    test_monte_carlo.cpp
 )
 target_link_libraries(quantrisk_tests PRIVATE quantrisk_core GTest::gtest_main)
 

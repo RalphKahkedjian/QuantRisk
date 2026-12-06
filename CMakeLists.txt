@@ -18,6 +18,8 @@ add_library(quantrisk_core
     src/position/Trade.cpp
     src/position/Portfolio.cpp
     src/risk/VaRCalculator.cpp
+    src/risk/SensitivityCalculator.cpp
+    src/pricing/MonteCarloPricer.cpp
 )
 target_include_directories(quantrisk_core PUBLIC include)
 target_compile_features(quantrisk_core PUBLIC cxx_std_17)
