@@ -17,6 +17,7 @@ add_executable(quantrisk_tests
     test_yield_curve.cpp
     test_bond_pricer.cpp
     test_monte_carlo.cpp
+    test_thread_pool.cpp
 )
 target_link_libraries(quantrisk_tests PRIVATE quantrisk_core GTest::gtest_main)
 

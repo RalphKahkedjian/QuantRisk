@@ -14,7 +14,10 @@ Its structure follows the layered design of capital-markets platforms, at a much
 - **Market data:** one yield curve plus spot prices and volatilities per symbol, with validation on every input
 - **Pricing engines:** discounted cash flows for bonds and the Black-Scholes formula for European options, behind a common `Pricer` interface
 - **Portfolio:** trades with signed quantities (long and short), shared instrument ownership, and automatic pricer selection per instrument
+- **Monte Carlo pricing:** European options priced by simulating stock paths with `<random>`, converging to Black-Scholes, with a seed for reproducible results
+- **Greeks:** delta, gamma, vega and DV01 by bump-and-reprice, working with any pricer
 - **Value at Risk:** historical VaR from market scenarios, using `std::nth_element` for O(n) selection
+- **Thread pool:** a fixed set of worker threads with a task queue, built on `std::mutex` and `std::condition_variable`
 
 ## Architecture
 
@@ -22,6 +25,10 @@ Its structure follows the layered design of capital-markets platforms, at a much
 flowchart TB
     subgraph risk["Risk"]
         VaR[VaRCalculator]
+        Greeks[SensitivityCalculator]
+    end
+    subgraph engine["Engine"]
+        ThreadPool
     end
     subgraph position["Position"]
         Portfolio --> Trade
@@ -30,6 +37,7 @@ flowchart TB
         Pricer["Pricer (interface)"]
         Pricer --> BondPricer
         Pricer --> BlackScholesPricer
+        Pricer --> MonteCarloPricer
         Instrument["Instrument (abstract)"]
         Instrument --> ZeroCouponBond
         Instrument --> FixedRateBond
@@ -41,6 +49,7 @@ flowchart TB
     end
 
     VaR --> Portfolio
+    Greeks --> Pricer
     Portfolio --> BondPricer
     Portfolio --> BlackScholesPricer
     Trade --> Instrument
@@ -51,9 +60,10 @@ flowchart TB
 | Module | Classes | Responsibility |
 |---|---|---|
 | `marketdata` | `YieldCurve`, `MarketData` | Interest rates, discount factors, spot prices, volatilities |
-| `pricing` | `Instrument` and subclasses, `InstrumentRegistry`, `Pricer`, `BondPricer`, `BlackScholesPricer` | What each product is, and what it is worth today |
+| `pricing` | `Instrument` and subclasses, `InstrumentRegistry`, `Pricer`, `BondPricer`, `BlackScholesPricer`, `MonteCarloPricer` | What each product is, and what it is worth today |
 | `position` | `Trade`, `Portfolio` | Positions held and their total market value |
-| `risk` | `VaRCalculator` | How much the portfolio could lose under historical scenarios |
+| `risk` | `VaRCalculator`, `SensitivityCalculator` | How much the portfolio could lose, and how sensitive each instrument is to the market |
+| `engine` | `ThreadPool` | Running independent calculations in parallel |
 
 Instruments only describe products; pricers calculate their value. This keeps data and models separate, so a new pricing model can be added without changing any instrument class.
 
@@ -65,7 +75,8 @@ QuantRisk/
 │   ├── marketdata/
 │   ├── pricing/
 │   ├── position/
-│   └── risk/
+│   ├── risk/
+│   └── engine/
 ├── src/                    Implementations, mirroring include/
 ├── app/main.cpp            Demo executable
 ├── tests/                  GoogleTest unit tests
@@ -170,6 +181,9 @@ Then open `http://localhost:8080` and create a Pipeline job that reads the `Jenk
 - **Ownership:** the registry owns instruments through `std::unique_ptr`; trades share instruments through `std::shared_ptr`; pricers and accessors take `const` references.
 - **Binary search:** used for interpolation in `YieldCurve` and maturity queries in `InstrumentRegistry`, both O(log n).
 - **Selection over sorting:** `VaRCalculator` uses `std::nth_element` to find the VaR quantile in O(n) average time instead of sorting all scenarios.
+- **Bump-and-reprice Greeks:** sensitivities are computed by copying the market data, nudging one input up and down, and repricing, so they work with any pricer, including Monte Carlo. Tests check them against the closed-form Black-Scholes Greeks.
+- **Reproducible simulation:** the Monte Carlo pricer creates its random generator from a fixed seed on every call, so the same inputs always give the same price, in tests and in CI.
+- **Thread pool:** workers sleep on a condition variable until a task arrives, run tasks outside the lock, and are joined in the destructor (RAII). The tests pass under ThreadSanitizer with no data races.
 - **Floating-point care:** values are compared with tolerances in tests, and the VaR rank calculation guards against rounding errors such as `(1 - 0.9) * 10` evaluating to `0.9999…`.
 
 ## Tech stack

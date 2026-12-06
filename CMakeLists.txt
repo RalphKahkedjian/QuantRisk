@@ -20,6 +20,7 @@ add_library(quantrisk_core
     src/risk/VaRCalculator.cpp
     src/risk/SensitivityCalculator.cpp
     src/pricing/MonteCarloPricer.cpp
+    src/engine/ThreadPool.cpp
 )
 target_include_directories(quantrisk_core PUBLIC include)
 target_compile_features(quantrisk_core PUBLIC cxx_std_17)
